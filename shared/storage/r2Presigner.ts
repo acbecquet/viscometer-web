@@ -41,7 +41,7 @@ export function makeR2Presigner(env: Env): Presigner {
     async completeMultipart(key, uploadId, parts) {
       const body =
         `<CompleteMultipartUpload>` +
-        parts
+        [...parts]
           .sort((a, b) => a.partNumber - b.partNumber)
           .map((p) => `<Part><PartNumber>${p.partNumber}</PartNumber><ETag>${p.etag}</ETag></Part>`)
           .join("") +
@@ -50,7 +50,13 @@ export function makeR2Presigner(env: Env): Presigner {
         method: "POST",
         body,
       });
-      await xmlText(res);
+      // R2/S3 can return HTTP 200 with an <Error>...</Error> body when the final
+      // assembly fails (e.g. a part ETag mismatch) - xmlText only checks res.ok,
+      // so that case must be caught explicitly or a failed assembly resolves as success.
+      const responseBody = await xmlText(res);
+      if (/<Error[ >]/.test(responseBody)) {
+        throw new Error(`R2 CompleteMultipartUpload returned an error body: ${responseBody}`);
+      }
     },
 
     async presignGet(key, expiresSeconds) {
