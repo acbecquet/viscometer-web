@@ -35,10 +35,7 @@ export async function listVideos(db: D1Database): Promise<VideoRow[]> {
 }
 
 export async function deleteVideo(db: D1Database, id: string): Promise<VideoRow | null> {
-  const existing = await getVideo(db, id);
-  if (!existing) return null;
-  await db.prepare("DELETE FROM videos WHERE id = ?").bind(id).run();
-  return existing;
+  return db.prepare(`DELETE FROM videos WHERE id = ? RETURNING ${COLS}`).bind(id).first<VideoRow>();
 }
 
 export async function usage(db: D1Database): Promise<{ total_bytes: number; count: number }> {
