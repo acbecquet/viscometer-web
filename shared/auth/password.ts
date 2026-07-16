@@ -35,14 +35,13 @@ export async function verifyPassword(plaintext: string, stored: string): Promise
   const parts = stored.split("$");
   if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
   const iterations = Number(parts[1]);
-  if (!Number.isInteger(iterations) || iterations <= 0) return false;
-  let salt: Uint8Array, expected: Uint8Array;
+  if (!Number.isInteger(iterations) || iterations <= 0 || iterations > 4_294_967_295) return false;
   try {
-    salt = fromB64(parts[2]);
-    expected = fromB64(parts[3]);
+    const salt = fromB64(parts[2]);
+    const expected = fromB64(parts[3]);
+    const actual = await derive(plaintext, salt, iterations);
+    return timingSafeEqual(b64(actual), b64(expected));
   } catch {
     return false;
   }
-  const actual = await derive(plaintext, salt, iterations);
-  return timingSafeEqual(b64(actual), b64(expected));
 }
