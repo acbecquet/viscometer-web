@@ -14,7 +14,7 @@ export default defineConfig(async () => {
             SESSION_SECRET: "test-session-secret-value",
             // Password "test-pw" hashed with the Task 4 scheme; regenerate if the
             // scheme changes. Used by the auth tests in Task 5.
-            APP_PASSWORD_HASH: "REPLACE_IN_TASK_4",
+            APP_PASSWORD_HASH: "pbkdf2$210000$a5PyTAzDzJEIrFogDh6F5Q==$JZ87YpM+nuMBzy1KQb5Yhmnxdq/dRI9rn4PKOWT3rPM=",
             API_TOKEN: "test-api-token",
             R2_ACCOUNT_ID: "test-account",
             R2_BUCKET: "viscometer-videos",
