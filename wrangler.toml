@@ -1,0 +1,22 @@
+name = "viscometer-web"
+compatibility_date = "2026-06-01"
+pages_build_output_dir = "web/dist"
+
+[vars]
+APP_USERNAME = "SDR"
+R2_BUCKET = "viscometer-videos"
+# R2_ACCOUNT_ID is set at deploy time (or in .dev.vars for local); the S3
+# endpoint is https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com
+
+[[d1_databases]]
+binding = "DB"
+database_name = "viscometer-web"
+database_id = "local"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "local"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "viscometer-videos"

@@ -1,0 +1,6 @@
+SESSION_SECRET=dev-session-secret-change-me
+APP_PASSWORD_HASH=pbkdf2$210000$<saltb64>$<hashb64>
+API_TOKEN=dev-api-token-change-me
+R2_ACCOUNT_ID=dev-account-id
+R2_ACCESS_KEY_ID=dev-access-key
+R2_SECRET_ACCESS_KEY=dev-secret-key
