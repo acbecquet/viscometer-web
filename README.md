@@ -36,7 +36,8 @@ docs/superpowers/    Design spec, implementation plan, and this repo's deploy ru
 ```
 npm install && npm --prefix web install
 npx wrangler d1 migrations apply viscometer-web --local
-cp .dev.vars.example .dev.vars   # fill with dev values
+cp .dev.vars.example .dev.vars   # fill with dev values; APP_PASSWORD_HASH from the hash script
+rm -rf functions/node_modules    # if present; it breaks the Pages dev bundler
 npm --prefix web run build
 npx wrangler pages dev web/dist
 ```
