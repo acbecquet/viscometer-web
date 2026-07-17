@@ -8,6 +8,20 @@ export interface VideoDTO {
   id: string; label: string; original_filename: string; size_bytes: number; content_type: string; uploaded_at: string; sha256: string;
 }
 
+export interface PresignResult {
+  duplicate: boolean;
+  uploadId?: string;
+  key?: string;
+  parts?: { partNumber: number; url: string }[];
+  label: string;
+  partSize?: number;
+}
+
+export interface CompleteResult {
+  id: string;
+  label: string;
+}
+
 export const api = {
   async me(): Promise<boolean> {
     const res = await fetch("/api/me");
@@ -28,10 +42,10 @@ export const api = {
   async nextLabel(deviceTag: string): Promise<{ label: string }> {
     return jsonOrThrow(await fetch(`/api/uploads/next-label?deviceTag=${encodeURIComponent(deviceTag)}`));
   },
-  async presign(body: unknown) {
+  async presign(body: unknown): Promise<PresignResult> {
     return jsonOrThrow(await fetch("/api/uploads/presign", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
   },
-  async complete(body: unknown) {
+  async complete(body: unknown): Promise<CompleteResult> {
     return jsonOrThrow(await fetch("/api/uploads/complete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
   },
   async deleteVideo(id: string) {

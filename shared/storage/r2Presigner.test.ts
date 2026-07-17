@@ -7,6 +7,17 @@ test("presignGet produces a signed URL for the object", async () => {
   expect(url).toContain("https://acct.r2.cloudflarestorage.com/viscometer-videos/abc123");
   expect(url).toContain("X-Amz-Signature=");
   expect(url).toContain("X-Amz-Expires=3600");
+  expect(url).not.toContain("response-content-disposition");
+});
+
+test("presignGet appends an attachment content-disposition when a filename is given", async () => {
+  const p = makeR2Presigner({ ...env, R2_ACCOUNT_ID: "acct", R2_BUCKET: "viscometer-videos", R2_ACCESS_KEY_ID: "ak", R2_SECRET_ACCESS_KEY: "sk" } as any);
+  const url = await p.presignGet("abc123", 3600, "my file.mov");
+  const disposition = new URL(url).searchParams.get("response-content-disposition");
+  expect(disposition).toBe('attachment; filename="my file.mov"');
+  // The disposition param must be part of what got signed, not appended after -
+  // otherwise R2 would reject it (SignatureDoesNotMatch) or silently ignore it.
+  expect(url).toContain("X-Amz-Signature=");
 });
 
 // S3/R2's CompleteMultipartUpload can return HTTP 200 with an <Error>...</Error>

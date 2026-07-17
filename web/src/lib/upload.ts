@@ -1,8 +1,6 @@
 import { api } from "../api";
 import { hashFile } from "./hashFile";
 
-interface PresignPart { partNumber: number; url: string }
-
 export async function uploadFile(
   file: File,
   label: string,
@@ -16,9 +14,11 @@ export async function uploadFile(
     onProgress(1);
     return { duplicate: true, label: presign.label };
   }
+  if (!presign.uploadId || !presign.parts || presign.partSize === undefined) {
+    throw new Error("Presign response is missing multipart upload details.");
+  }
+  const { uploadId, partSize, parts } = presign;
 
-  const partSize: number = presign.partSize;
-  const parts: PresignPart[] = presign.parts;
   const etags: { partNumber: number; etag: string }[] = [];
   for (let i = 0; i < parts.length; i++) {
     const start = i * partSize;
@@ -33,7 +33,7 @@ export async function uploadFile(
     onProgress((i + 1) / parts.length);
   }
 
-  const done = await api.complete({ uploadId: presign.uploadId, sha256, filename: file.name, size: file.size, contentType: file.type || "video/mp4", label: presign.label, deviceTag, parts: etags });
+  const done = await api.complete({ uploadId, sha256, filename: file.name, size: file.size, contentType: file.type || "video/mp4", label: presign.label, deviceTag, parts: etags });
   onProgress(1);
   return { duplicate: false, label: done.label };
 }

@@ -27,3 +27,8 @@ test("completing an already-stored sha is idempotent (no double insert or double
   expect(body.label).toBe("viscosity_1"); // existing label
   expect(await nextDeviceSeq(env.DB, "phoneC")).toBe(1); // unchanged
 });
+
+test("rejects a malformed parts element (non-numeric partNumber, missing etag)", async () => {
+  const res = await handleComplete(req({ ...good, sha256: "b".repeat(64), parts: [{ partNumber: "x" }] }), env as any, 3000, fake);
+  expect(res.status).toBe(400);
+});

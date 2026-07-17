@@ -15,6 +15,10 @@ export async function handleComplete(req: Request, env: Env, nowMs: number, pres
   }
   if (!b.sha256 || !SHA_RE.test(b.sha256)) return errorResponse("bad_input", "sha256 must be 64 lowercase hex chars.", 400);
   if (!b.uploadId || !Array.isArray(b.parts) || b.parts.length === 0) return errorResponse("bad_input", "uploadId and parts are required.", 400);
+  const partsValid = b.parts.every(
+    (p: any) => p && typeof p.partNumber === "number" && typeof p.etag === "string" && p.etag.length > 0,
+  );
+  if (!partsValid) return errorResponse("bad_input", "Each part must have a numeric partNumber and a non-empty etag.", 400);
   if (!b.filename || typeof b.size !== "number" || !b.contentType || !b.label || !b.deviceTag) {
     return errorResponse("bad_input", "Missing required fields.", 400);
   }

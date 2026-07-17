@@ -19,13 +19,21 @@ export function Manage() {
   useEffect(() => { refresh(); }, []);
 
   async function onDownload(id: string) {
-    const { url } = await api.downloadUrl(id);
-    window.location.href = url;
+    try {
+      const { url } = await api.downloadUrl(id);
+      window.location.href = url;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to download.");
+    }
   }
   async function onDelete(id: string) {
     if (!window.confirm("Delete this video permanently?")) return;
-    await api.deleteVideo(id);
-    await refresh();
+    try {
+      await api.deleteVideo(id);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete.");
+    }
   }
 
   return (

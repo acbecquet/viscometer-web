@@ -59,8 +59,14 @@ export function makeR2Presigner(env: Env): Presigner {
       }
     },
 
-    async presignGet(key, expiresSeconds) {
-      const signed = await client.sign(`${base}/${key}?X-Amz-Expires=${expiresSeconds}`, {
+    async presignGet(key, expiresSeconds, filename) {
+      let url = `${base}/${key}?X-Amz-Expires=${expiresSeconds}`;
+      if (filename) {
+        url += `&response-content-disposition=${encodeURIComponent('attachment; filename="' + filename + '"')}`;
+      }
+      // aws4fetch signs the query string on the URL passed to client.sign, so the
+      // response-content-disposition param must be appended before signing, not after.
+      const signed = await client.sign(url, {
         method: "GET",
         aws: { signQuery: true },
       });

@@ -10,5 +10,5 @@ export interface CreatedUpload {
 export interface Presigner {
   createMultipart(key: string, contentType: string, partCount: number): Promise<CreatedUpload>;
   completeMultipart(key: string, uploadId: string, parts: { partNumber: number; etag: string }[]): Promise<void>;
-  presignGet(key: string, expiresSeconds: number): Promise<string>;
+  presignGet(key: string, expiresSeconds: number, filename?: string): Promise<string>;
 }
