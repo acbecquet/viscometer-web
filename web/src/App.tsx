@@ -7,7 +7,7 @@ import { Manage } from "./pages/Manage";
 
 export function App() {
   const [authed, setAuthed] = useState<boolean | null>(null);
-  useEffect(() => { api.me().then(setAuthed); }, []);
+  useEffect(() => { api.me().then(setAuthed).catch(() => setAuthed(false)); }, []);
   if (authed === null) return <p style={{ padding: 24 }}>Loading...</p>;
   if (!authed) return <Login onSignedIn={() => setAuthed(true)} />;
   return (
@@ -15,7 +15,7 @@ export function App() {
       <nav style={{ display: "flex", gap: 16, padding: 16, borderBottom: "1px solid #ddd" }}>
         <Link to="/upload">Upload</Link>
         <Link to="/manage">Manage</Link>
-        <button onClick={async () => { await api.logout(); setAuthed(false); }}>Sign out</button>
+        <button onClick={async () => { try { await api.logout(); } finally { setAuthed(false); } }}>Sign out</button>
       </nav>
       <Routes>
         <Route path="/upload" element={<Upload />} />
