@@ -40,7 +40,7 @@ export function Upload() {
       <h1>Upload a video</h1>
       <input ref={fileRef} type="file" accept="video/*" disabled={busy} />
       <label>Label<input value={label} onChange={(e) => setLabel(e.target.value)} disabled={busy} /></label>
-      <button onClick={onUpload} disabled={busy}>{busy ? `Uploading ${Math.round(progress * 100)}%` : "Upload"}</button>
+      <button onClick={onUpload} disabled={busy}>{busy ? (progress === 0 ? "Preparing..." : `Uploading ${Math.round(progress * 100)}%`) : "Upload"}</button>
       {busy && <progress value={progress} max={1} style={{ width: "100%" }} />}
       {status && <p role="status">{status}</p>}
     </main>

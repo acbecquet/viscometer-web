@@ -25,7 +25,10 @@ export async function uploadFile(
     const blob = file.slice(start, Math.min(start + partSize, file.size));
     const res = await fetch(parts[i].url, { method: "PUT", body: blob });
     if (!res.ok) throw new Error(`Upload failed on part ${parts[i].partNumber} (${res.status})`);
-    const etag = res.headers.get("ETag") ?? res.headers.get("etag") ?? "";
+    const etag = res.headers.get("ETag") ?? res.headers.get("etag");
+    if (!etag) {
+      throw new Error(`Upload part ${parts[i].partNumber}: no ETag in the response. The R2 bucket's CORS policy must expose the ETag header (Access-Control-Expose-Headers: ETag).`);
+    }
     etags.push({ partNumber: parts[i].partNumber, etag });
     onProgress((i + 1) / parts.length);
   }
